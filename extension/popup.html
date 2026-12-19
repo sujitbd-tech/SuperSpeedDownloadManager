@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,sans-serif;color:#e6e9ef}
+  body{margin:0;width:380px;background:#0f131a;font-size:13px}
+  header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#171c26;border-bottom:1px solid #2a3142}
+  header b{font-size:14px;flex:1}
+  .dot{width:9px;height:9px;border-radius:50%;background:#ff5c6c}
+  .dot.on{background:#2ecc71}
+  #state{color:#8b94a7;font-size:12px}
+  .main{padding:12px 14px}
+  button.big{width:100%;padding:11px;border:0;border-radius:10px;color:#fff;font-weight:600;font-size:13px;cursor:pointer;
+    background:linear-gradient(135deg,#1f6bff,#19d3ff)}
+  button.big:hover{filter:brightness(1.1)}
+  h4{margin:14px 0 6px;color:#8b94a7;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .item{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:6px;background:#171c26;border:1px solid #2a3142;border-radius:9px}
+  .item .t{flex:1;min-width:0}
+  .item .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .m{color:#8b94a7;font-size:11px}
+  .item button{border:1px solid #2f8cff;background:transparent;border-radius:7px;padding:5px 10px;cursor:pointer}
+  .item button:hover{background:#2f8cff}
+  .empty{color:#8b94a7;padding:6px 2px;line-height:1.5}
+  footer{padding:10px 14px;border-top:1px solid #2a3142;background:#171c26;display:flex;gap:10px;align-items:center}
+  footer label{flex:1;cursor:pointer}
+  footer input[type=number]{width:70px;background:#0f131a;border:1px solid #2a3142;border-radius:6px;padding:4px;color:#e6e9ef}
+  #msg{margin-top:8px;font-size:12px;min-height:16px;color:#8b94a7}
+</style>
+</head>
+<body>
+<header><span class="dot" id="dot"></span><b>Super Speed Download Manager</b><span id="state">checking...</span></header>
+<div class="main">
+  <button class="big" id="grab">⚡ Download video of this page</button>
+  <div id="msg"></div>
+  <h4>Detected on this page</h4>
+  <div id="list"></div>
+</div>
+<footer>
+  <label><input type="checkbox" id="intercept"> Capture browser downloads</label>
+  <span title="App port">Port</span><input type="number" id="port" min="1024" max="65535">
+</footer>
+<script src="popup.js"></script>
+</body>
+</html>

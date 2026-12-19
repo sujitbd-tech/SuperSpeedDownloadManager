@@ -24,7 +24,7 @@ QToolButton {{ background: transparent; border: 1px solid transparent; border-ra
 QToolButton:hover {{ background: {PANEL2}; border-color: {BORDER}; }}
 QToolButton:pressed {{ background: {ACCENT}; }}
 QListWidget {{ background: {PANEL}; border: none; border-right: 1px solid {BORDER}; padding: 6px; outline: 0; }}
-QListWidget::item {{ padding: 8px 10px; border-radius: 8px; margin: 1px 0; }}
+QListWidget::item {{ padding: 5px 10px; border-radius: 8px; margin: 1px 0; }}
 QListWidget::item:hover {{ background: {PANEL2}; }}
 QListWidget::item:selected {{ background: {ACCENT}; color: white; }}
 QTableView {{ background: {BG}; alternate-background-color: #121720; border: none; gridline-color: transparent;

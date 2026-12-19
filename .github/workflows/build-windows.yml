@@ -23,18 +23,31 @@ jobs:
           --collect-all yt_dlp --collect-all imageio_ffmpeg
           --add-data "assets;assets" --add-data "extension;extension"
           run.py
-      - name: Add extension folder next to the exe and zip
+      - name: Add extension folder next to the exe
         shell: pwsh
         run: |
           Copy-Item -Recurse extension dist/SuperSpeedDM/extension
           Copy-Item README.md dist/SuperSpeedDM/README.md
-          Compress-Archive -Path dist/SuperSpeedDM -DestinationPath SuperSpeedDownloadManager-Windows.zip
+      - name: Build installer (Setup.exe)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer.iss
+      - name: Zip portable version
+        shell: pwsh
+        run: Compress-Archive -Path dist/SuperSpeedDM -DestinationPath SuperSpeedDownloadManager-Portable.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: SuperSpeedDownloadManager-Windows
-          path: SuperSpeedDownloadManager-Windows.zip
+          name: SuperSpeedDM-Setup
+          path: installer/SuperSpeedDM-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SuperSpeedDM-Portable
+          path: SuperSpeedDownloadManager-Portable.zip
       - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: SuperSpeedDownloadManager-Windows.zip
+          files: |
+            installer/SuperSpeedDM-Setup.exe
+            SuperSpeedDownloadManager-Portable.zip

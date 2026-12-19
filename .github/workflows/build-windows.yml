@@ -20,12 +20,14 @@ jobs:
       - name: Build exe
         run: >
           pyinstaller --noconfirm --windowed --name SuperSpeedDM --icon assets/icon.ico
-          --collect-all yt_dlp --collect-all imageio_ffmpeg
+          --collect-all yt_dlp --collect-all yt_dlp_ejs --collect-all imageio_ffmpeg
           --add-data "assets;assets" --add-data "extension;extension"
           run.py
-      - name: Add extension folder next to the exe
+      - name: Add extension folder and Deno (YouTube needs it) next to the exe
         shell: pwsh
         run: |
+          Invoke-WebRequest "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip" -OutFile deno.zip
+          Expand-Archive deno.zip -DestinationPath dist/SuperSpeedDM
           Copy-Item -Recurse extension dist/SuperSpeedDM/extension
           Copy-Item README.md dist/SuperSpeedDM/README.md
       - name: Build installer (Setup.exe)

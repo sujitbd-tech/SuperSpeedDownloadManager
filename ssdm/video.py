@@ -36,6 +36,52 @@ def ensure_ffmpeg() -> str | None:
         return None
 
 
+DENO_URL = "https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip"
+
+
+def _find_exe(name: str) -> str | None:
+    exe = name + (".exe" if sys.platform == "win32" else "")
+    candidates = []
+    if getattr(sys, "frozen", False):
+        candidates.append(os.path.join(os.path.dirname(sys.executable), exe))
+    candidates.append(str(app_dir() / "bin" / exe))
+    for c in candidates:
+        if os.path.isfile(c):
+            return c
+    return shutil.which(name)
+
+
+def ensure_js_runtime() -> str | None:
+    """YouTube needs a JavaScript runtime (Deno) to unlock video formats. Download it once if missing."""
+    found = _find_exe("deno")
+    if found or sys.platform != "win32":
+        return found
+    try:
+        import io
+        import urllib.request
+        import zipfile
+
+        target_dir = app_dir() / "bin"
+        target_dir.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(DENO_URL, timeout=120) as r:
+            data = r.read()
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            with z.open("deno.exe") as src, open(target_dir / "deno.exe", "wb") as dst:
+                shutil.copyfileobj(src, dst)
+        return str(target_dir / "deno.exe")
+    except Exception:
+        return None
+
+
+def js_runtimes() -> dict:
+    out = {}
+    for name in ("deno", "node", "bun"):
+        path = _find_exe(name)
+        if path:
+            out[name] = {"path": path}
+    return out
+
+
 def format_selector(quality: str) -> str:
     q = quality or "best"
     if re.fullmatch(r"h\d+", q):
@@ -53,6 +99,13 @@ def _clean(msg: str) -> str:
     if "drm" in low:
         return ("This video is DRM-protected (paid streaming services such as Netflix / Disney+ / Prime). "
                 "DRM-encrypted streams cannot be downloaded by this app.")
+    if "requested format is not available" in low or "n challenge" in low or "signature" in low:
+        return ("YouTube did not give any video formats. The JavaScript helper (Deno) is probably missing or the "
+                "video engine is outdated. Restart the app (it downloads Deno on first start) or update yt-dlp. "
+                "Details: " + msg[:200])
+    if "sign in to confirm" in low:
+        return ("YouTube wants you to sign in (bot check). In Settings -> Video choose the browser you are logged "
+                "in with under 'Use login cookies from', then try again.")
     if "unsupported url" in low:
         return ("No downloadable video was found on this page. Play the video in your browser and use the "
                 "Super Speed DM extension button to capture the stream.")
@@ -86,6 +139,9 @@ def base_opts(settings, headers: dict | None = None, cookie: str = "") -> dict:
     ff = ensure_ffmpeg()
     if ff:
         opts["ffmpeg_location"] = ff
+    rt = js_runtimes()
+    if rt:
+        opts["js_runtimes"] = rt
     return opts
 
 

@@ -50,6 +50,11 @@ def main(argv=None) -> int:
         if _ping_existing(int(settings["api_port"])):
             return 0  # existing instance was brought to front
 
+    import threading
+
+    from .video import ensure_ffmpeg, ensure_js_runtime
+
+    threading.Thread(target=lambda: (ensure_js_runtime(), ensure_ffmpeg()), daemon=True).start()
     manager = DownloadManager(settings)
     win = MainWindow(settings, manager, start_hidden="--minimized" in argv)
     holder["win"] = win
